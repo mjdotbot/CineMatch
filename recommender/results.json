@@ -1,0 +1,38 @@
+{
+  "people": 610,
+  "films": 3650,
+  "ratings": 90274,
+  "tested_on": 305,
+  "shown": 10,
+  "weight": 0.7,
+  "methods": {
+    "blend": {
+      "right": 0.467,
+      "any_right": 0.821,
+      "variety": 0.936,
+      "different_films": 189,
+      "tests": 911
+    },
+    "people": {
+      "right": 0.47,
+      "any_right": 0.829,
+      "variety": 0.957,
+      "different_films": 113,
+      "tests": 911
+    },
+    "films": {
+      "right": 0.034,
+      "any_right": 0.143,
+      "variety": 0.153,
+      "different_films": 1031,
+      "tests": 911
+    },
+    "popular": {
+      "right": 0.369,
+      "any_right": 0.727,
+      "variety": 0.982,
+      "different_films": 9,
+      "tests": 911
+    }
+  }
+}

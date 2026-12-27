@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CineMatch</title>
+  <meta name="description" content="Rate a few films and get five suggestions, with the reasons behind each one.">
+  <link rel="icon" href="images/icon.svg">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the page</a>
+  <header>
+    <a class="logo" href="#home"><img src="images/icon.svg" alt="" width="36" height="36">CineMatch</a>
+    <nav aria-label="Main">
+      <a href="#rate">Rate films</a>
+      <a href="#matches">My matches</a>
+      <a href="#about">How it works</a>
+    </nav>
+  </header>
+
+  <main id="content" tabindex="-1">
+
+    <!-- Home: a cinema with the curtains open -->
+    <section id="home" class="page" hidden>
+      <div class="cinema">
+        <div class="curtain left"></div>
+        <div class="curtain right"></div>
+        <div class="screen">
+          <div class="pitch">
+            <h1>Find a film you'll love tonight</h1>
+            <p>Rate a few you've already seen. CineMatch finds viewers who share your taste and picks five for you.</p>
+            <a class="button" href="#rate" id="home-start">Start rating</a>
+          </div>
+          <div class="fan" id="fan" aria-hidden="true"></div>
+        </div>
+        <div class="seats" aria-hidden="true"></div>
+      </div>
+      <div class="band steps">
+        <h2>Three ratings are enough to start</h2>
+        <ol>
+          <li><strong>Rate what you've seen</strong>Give one to five stars. Low ratings help too.</li>
+          <li><strong>Get five suggestions</strong>Each one says who liked it and which of your films it's close to.</li>
+          <li><strong>Change the mix</strong>Lean on people with your taste, or on films like yours, and watch the list change.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Rate films -->
+    <section id="rate" class="page" hidden>
+      <div class="band">
+        <div class="top">
+          <h1>Rate films you've seen</h1>
+          <p id="rate-help">Rate at least three. Ten or more gives better matches.</p>
+        </div>
+        <form id="find" class="find" role="search">
+          <label>Search by title or year
+            <input id="search" type="search" placeholder="Try Inception" autocomplete="off">
+          </label>
+          <label>Genre
+            <select id="rate-genre"><option value="">All genres</option></select>
+          </label>
+          <label class="check"><input id="only-mine" type="checkbox"> Only films I've rated</label>
+        </form>
+        <p id="found" class="quiet" role="status"></p>
+        <div id="wall" class="wall"></div>
+        <button id="more" class="button plain" type="button" hidden>Show more films</button>
+      </div>
+      <div class="tray">
+        <p id="tray-text" role="status"></p>
+        <button id="clear" class="link" type="button">Clear all</button>
+        <a class="button" id="see-matches" href="#matches">See my matches</a>
+      </div>
+    </section>
+
+    <!-- Five suggestions -->
+    <section id="matches" class="page" hidden>
+      <div class="stage">
+        <div class="top">
+          <h1 id="matches-title">Your five matches</h1>
+          <p id="matches-note"></p>
+        </div>
+        <div id="mix" class="mix">
+          <div class="slider">
+            <label for="weight">What should count more?</label>
+            <input id="weight" type="range" min="0" max="100" step="10" value="70">
+            <div class="ends"><span class="films-dot">Films like yours</span><span class="people-dot">People like you</span></div>
+          </div>
+          <label>Genre
+            <select id="match-genre"><option value="">Any genre</option></select>
+          </label>
+        </div>
+        <div id="five" class="five"></div>
+        <p id="took" class="took" role="status"></p>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="about" class="page" hidden>
+      <div class="band">
+        <div class="top">
+          <h1>Two scores, blended into one</h1>
+          <p>Every film you haven't rated gets a score from people and a score from films. The best five blends are your matches.</p>
+        </div>
+        <div class="two">
+          <article class="people-card">
+            <h2>People like you</h2>
+            <p>Your ratings are compared with those of 610 MovieLens viewers, using cosine similarity. The 40 closest viewers then vote, and the closer they are to your taste, the more their vote counts.</p>
+            <p>This is called user-based collaborative filtering.</p>
+          </article>
+          <article class="films-card">
+            <h2>Films like yours</h2>
+            <p>Each film becomes a list of genres and tags. TF-IDF makes rare words count more than common ones, so “time travel” says more than “drama”. Films close to the ones you liked score higher.</p>
+            <p>How close each film is to every other is worked out once, when the app starts.</p>
+          </article>
+        </div>
+      </div>
+      <div class="band tested">
+        <h2 id="tested-title">How good are the suggestions?</h2>
+        <p id="tested-how"></p>
+        <div id="bars"></div>
+        <p id="tested-note"></p>
+      </div>
+      <div class="band limits">
+        <h2>What it can't do</h2>
+        <ul>
+          <li>The data ends in September 2018, so newer films are missing.</li>
+          <li>It only knows <span id="film-count">3,650</span> films, each rated by at least five people in the data.</li>
+          <li>Seven in ten of those films have no tags, only genres. Leaning fully on “films like yours” can bring up odd choices.</li>
+          <li>It doesn't know what's suitable for children or where you can stream a film.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Student project by Jasim. Your ratings are saved in this browser only.</p>
+    <p>Ratings and tags come from <a href="https://grouplens.org/datasets/movielens/">MovieLens</a> by GroupLens, University of Minnesota, who don't endorse this project. Non-commercial use only. F. Maxwell Harper and Joseph A. Konstan, 2015, <a href="https://doi.org/10.1145/2827872">The MovieLens Datasets: History and Context</a>. The posters are drawn by CineMatch and aren't the films' real posters.</p>
+  </footer>
+
+  <!-- "More like this" opens on top of any page -->
+  <dialog id="similar" aria-labelledby="similar-title">
+    <button id="similar-close" class="close" type="button" aria-label="Close">×</button>
+    <h2 id="similar-title"></h2>
+    <p id="similar-note" class="quiet"></p>
+    <div id="similar-list" class="similar-list"></div>
+  </dialog>
+</body>
+</html>
