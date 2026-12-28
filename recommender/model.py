@@ -38,6 +38,7 @@ class Recommender:
 
         # Likes become positive numbers, dislikes negative, not rated stays 0.
         self.likes = np.where(self.grid > 0, self.grid - MIDDLE, 0).astype("float32")
+        self.lengths = np.linalg.norm(self.likes, axis=1)
 
         # How similar every film is to every other film, worked out once here.
         self.tfidf = TfidfVectorizer(analyzer=words_for)
@@ -49,20 +50,21 @@ class Recommender:
 
         `leave_out` hides one person in the data. Only the accuracy test uses it.
         """
-        me = np.zeros(len(self.films), dtype="float32")
-        for column, stars in ratings.items():
-            me[column] = stars - MIDDLE
+        rated = list(ratings)
+        me = np.array([ratings[column] - MIDDLE for column in rated], dtype="float32")
 
         # People: find the most similar viewers, then average what they thought.
-        closeness = cosine_similarity(me.reshape(1, -1), self.likes)[0]
+        # This is cosine similarity. Films I haven't rated are 0, so they can be left out.
+        size = np.maximum(self.lengths * np.linalg.norm(me), 1e-9)
+        closeness = self.likes[:, rated] @ me / size
         if leave_out is not None:
             closeness[leave_out] = -1
         nearest = np.argsort(-closeness, kind="stable")[:NEIGHBOURS]
         nearest = nearest[closeness[nearest] > 0]
-        people = zero_to_one(closeness[nearest] @ self.likes[nearest], list(ratings))
+        people = zero_to_one(closeness[nearest] @ self.likes[nearest], rated)
 
         # Films: how close is each film to the ones this person liked?
-        films = zero_to_one(self.similarity @ me, list(ratings))
+        films = zero_to_one(me @ self.similarity[rated], rated)
 
         total = weight * people + (1 - weight) * films
         return total, people, films, nearest

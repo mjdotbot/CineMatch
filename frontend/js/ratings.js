@@ -27,6 +27,12 @@ export function rate(film, stars) {
   changed();
 }
 
+// Drops saved films that aren't in the data any more.
+export function forget(ids) {
+  for (const id of ids) delete ratings[id];
+  changed();
+}
+
 export function skipFilm(id) {
   skip.push(id);
   changed();

@@ -89,8 +89,9 @@ def similar_movies(film_id: int):
 def recommend(taste: Taste):
     """Five suggestions for a set of ratings."""
     check_genre(taste.genre)
-    for film_id in taste.ratings:
-        check_film(film_id)
+    unknown = [film_id for film_id in taste.ratings if film_id not in model.column]
+    if unknown:   # the page uses this list to forget films that have left the data
+        return JSONResponse({"error": "CineMatch doesn't know that film.", "unknown": unknown}, status_code=404)
     started = time.perf_counter()
     movies = model.recommend(taste.ratings, taste.weight, taste.genre, taste.skip)
     return {"movies": movies, "took_ms": round((time.perf_counter() - started) * 1000, 1)}

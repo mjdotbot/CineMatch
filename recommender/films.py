@@ -9,7 +9,7 @@ import pandas as pd
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 # A film needs this many ratings before CineMatch will suggest it.
-MIN_RATINGS = 5
+MIN_RATINGS = 10
 
 
 def tidy_title(raw):

@@ -1,6 +1,6 @@
 # CineMatch
 
-Rate a few films you've seen and get five suggestions, with the reasons behind each one. It works on phones and laptops.
+Rate a few films you've seen and get five suggestions, with the reasons behind each one. It knows 6,596 films, up to October 2023, and works on phones and laptops.
 
 It's a hybrid recommender: 70% of a film's score comes from viewers with your taste, and 30% from films like the ones you liked. You can change that mix on the page and watch the list change.
 
@@ -32,6 +32,7 @@ cinematch/
     films.py             Reads and tidies the data
     model.py             The two scores and the blend
     evaluate.py          Measures how good the suggestions are
+    make_data.py         Makes the files in data/ from the full MovieLens dataset
     results.json         What it measured, shown on "How it works"
   data/                  The MovieLens files
   start.py               Installs and starts everything
@@ -54,22 +55,26 @@ FastAPI makes a page where you can try each address: http://127.0.0.1:5002/docs 
 2. **Films like yours.** Each film's genres and tags become a TF-IDF vector. Cosine similarity between every pair of films is worked out once at the start.
 3. **The blend.** Both scores are scaled so the best film you haven't rated gets 1, then mixed 70/30.
 
-MovieLens has 100,836 ratings of 9,724 films by 610 people. CineMatch keeps the 3,650 films with at least five ratings, which leaves 90,274 ratings.
+### The data
+
+MovieLens 32M has 32 million ratings by 200,948 people, from 1995 to October 2023. That's too big for a small app, so `make_data.py` keeps a random 3,000 of the people who were still rating in 2022 or later and have 50 to 1,000 ratings. Films need at least ten ratings from them, which leaves 6,596 films and 774,684 ratings. Each film keeps the ten tags that most people gave it.
 
 ## How good is it?
 
-The test shows the recommender 10 ratings from a person, asks for five films, and checks them against that person's hidden ratings. A film is right if they gave it 4 stars or more. Half of the people were used to choose the blend. These numbers come from the other 305.
+The test shows the recommender 10 ratings from a person, asks for five films, and checks them against that person's hidden ratings. A film is right if they gave it 4 stars or more. Half of the people were used to choose the blend. These numbers come from the other 1,500.
 
 | Method | Right suggestions | At least one of five right | Different films suggested | Variety within a list |
 |---|---|---|---|---|
-| **Blend (70/30)** | **46.7%** | **82.1%** | **189** | **0.936** |
-| People only | 47.0% | 82.9% | 113 | 0.957 |
-| Films only | 3.4% | 14.3% | 1,031 | 0.153 |
-| Most popular films | 36.9% | 72.7% | 9 | 0.982 |
+| **Blend (70/30)** | **64.7%** | **95.4%** | **328** | **0.847** |
+| People only | 63.6% | 95.3% | 237 | 0.871 |
+| Films only | 22.8% | 60.3% | 2,105 | 0.652 |
+| Most popular films | 54.3% | 89.0% | 9 | 0.831 |
 
-Variety is 1 minus the average similarity between the five films. So the blend is as accurate as people only and reaches 67% more of the catalogue, but a single list isn't more varied.
+Variety is 1 minus the average similarity between the five films. The blend is about as accurate as people only (1.1 points higher) and suggests 38% more different films, but a single list is slightly less varied.
 
-To measure again, which takes a minute or two (on Windows, use `.venv\Scripts\python`):
+Version 1 used an older, smaller dataset (610 people, films up to 2018) and got 46.7% right. The two numbers can't be compared directly: people in the new data have rated more films, so every method gets more right, even just suggesting the most popular films (36.9% before, 54.3% now).
+
+To measure again, which takes about three minutes (on Windows, use `.venv\Scripts\python`):
 
 ```
 .venv/bin/python -m recommender.evaluate
@@ -84,7 +89,7 @@ To measure again, which takes a minute or two (on Windows, use `.venv\Scripts\py
 
 ## Credits
 
-Data: [MovieLens ml-latest-small](https://grouplens.org/datasets/movielens/) by GroupLens at the University of Minnesota, who don't endorse this project. It may be shared under the same terms but not used commercially. Keep `data/MOVIELENS-README.txt`, which holds those terms, next to the data.
+Data: a sample of [MovieLens 32M](https://grouplens.org/datasets/movielens/32m/) by GroupLens at the University of Minnesota, who don't endorse this project. It may be shared under the same terms but not used commercially. Keep `data/MOVIELENS-README.txt`, which holds those terms, next to the data.
 
 F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems 5, 4: 19:1-19:19. https://doi.org/10.1145/2827872
 

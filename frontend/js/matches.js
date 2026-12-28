@@ -3,7 +3,7 @@
 import { getMatches } from "./api.js";
 import { button, make, poster, stars } from "./make.js";
 import { openSimilar } from "./similar.js";
-import { NEEDED, count, ratings, skip, skipFilm } from "./ratings.js";
+import { NEEDED, count, forget, ratings, skip, skipFilm } from "./ratings.js";
 
 const $ = id => document.getElementById(id);
 let latest = 0;
@@ -74,7 +74,9 @@ export async function showMatches() {
     $("five").replaceChildren(...answer.movies.map((film, i) => matchCard(film, i, weight)));
     $("took").textContent = `Scored every film in ${answer.took_ms} ms. 100 means both sides put the film first.`;
   } catch (error) {
-    if (turn === latest) message(error.message);
+    if (turn !== latest) return;
+    if (error.unknown) return forget(error.unknown);   // this also asks again
+    message(error.message);
   }
 }
 

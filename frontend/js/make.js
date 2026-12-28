@@ -60,7 +60,7 @@ export function poster(film, clickable = true) {
   element.append(drawing(`${POSTERS}#${genre.toLowerCase()}`, "0 0 200 300"), name);
   if (clickable) {
     element.type = "button";
-    element.setAttribute("aria-label", `${film.title}, ${film.year}. Show films like this`);
+    element.setAttribute("aria-label", `${film.title}${film.year ? ", " + film.year : ""}. Show films like this`);
     element.addEventListener("click", () => openSimilar(film));
   }
   return element;

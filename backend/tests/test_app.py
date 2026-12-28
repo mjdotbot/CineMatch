@@ -17,9 +17,9 @@ def ask(ratings=SPACE_FAN, **more):
 
 
 def test_data():
-    assert model.grid.shape == (610, 3650)
-    assert (model.grid > 0).sum() == 90274
-    assert (model.grid > 0).sum(axis=0).min() == 5
+    assert model.grid.shape == (3000, 6596)
+    assert (model.grid > 0).sum() == 774684
+    assert (model.grid > 0).sum(axis=0).min() == 10
 
 
 def test_titles_are_tidied():
@@ -55,7 +55,7 @@ def test_reasons_match_the_data():
 
 
 def test_neighbours_use_cosine_similarity():
-    me = np.zeros(3650)
+    me = np.zeros(len(model.films))
     for i, stars in SPACE_FAN.items():
         me[model.column[i]] = stars - 2.5
     by_hand = model.likes @ me / (np.linalg.norm(model.likes, axis=1) * np.linalg.norm(me))
@@ -89,6 +89,16 @@ def test_clear_errors(body, status):
     assert answer.json()["error"].endswith(".")
 
 
+def test_recent_films_are_there():
+    years = {film["title"]: film["year"] for film in model.films}
+    assert years["Oppenheimer"] == 2023 and years["Everything Everywhere All at Once"] == 2022
+
+
+def test_unknown_films_are_named_so_the_page_can_forget_them():
+    answer = ask({**SPACE_FAN, 99999999: 5})
+    assert answer.status_code == 404 and answer.json()["unknown"] == [99999999]
+
+
 def test_similar_films():
     films = page.get(f"/api/movies/{IDS['Toy Story']}/similar").json()["movies"]
     assert len(films) == 5 and IDS["Toy Story"] not in [f["id"] for f in films]
@@ -108,6 +118,6 @@ def test_search_and_pages():
 
 def test_pages_open_but_backend_files_do_not():
     assert "CineMatch" in page.get("/").text
-    assert page.get("/api/results").json()["films"] == 3650
+    assert page.get("/api/results").json()["films"] == 6596
     for address in ("/backend/app.py", "/../backend/app.py", "/%2e%2e/data/ratings.csv", "/data/ratings.csv"):
         assert page.get(address).status_code == 404

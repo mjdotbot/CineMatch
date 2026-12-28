@@ -1,38 +1,38 @@
 {
-  "people": 610,
-  "films": 3650,
-  "ratings": 90274,
-  "tested_on": 305,
+  "people": 3000,
+  "films": 6596,
+  "ratings": 774684,
+  "tested_on": 1500,
   "shown": 10,
   "weight": 0.7,
   "methods": {
     "blend": {
-      "right": 0.467,
-      "any_right": 0.821,
-      "variety": 0.936,
-      "different_films": 189,
-      "tests": 911
+      "right": 0.647,
+      "any_right": 0.954,
+      "variety": 0.847,
+      "different_films": 328,
+      "tests": 4500
     },
     "people": {
-      "right": 0.47,
-      "any_right": 0.829,
-      "variety": 0.957,
-      "different_films": 113,
-      "tests": 911
+      "right": 0.636,
+      "any_right": 0.953,
+      "variety": 0.871,
+      "different_films": 237,
+      "tests": 4500
     },
     "films": {
-      "right": 0.034,
-      "any_right": 0.143,
-      "variety": 0.153,
-      "different_films": 1031,
-      "tests": 911
+      "right": 0.228,
+      "any_right": 0.603,
+      "variety": 0.652,
+      "different_films": 2105,
+      "tests": 4500
     },
     "popular": {
-      "right": 0.369,
-      "any_right": 0.727,
-      "variety": 0.982,
+      "right": 0.543,
+      "any_right": 0.89,
+      "variety": 0.831,
       "different_films": 9,
-      "tests": 911
+      "tests": 4500
     }
   }
 }
