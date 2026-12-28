@@ -35,7 +35,7 @@ async function load(startAgain) {
     $("more").hidden = !answer.more;
     $("found").textContent = answer.total
       ? `${answer.total.toLocaleString()} ${answer.total === 1 ? "film" : "films"}, most-rated first`
-      : "No film found. Check the spelling, or try one from before 2018.";
+      : "No film found. Check the spelling, or try one from 2023 or earlier.";
   } catch (error) {
     if (turn === latest) $("found").textContent = error.message;
   }

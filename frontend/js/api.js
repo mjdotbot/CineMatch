@@ -8,7 +8,11 @@ async function ask(address, options) {
     throw new Error("Can't reach CineMatch. Check that it's still running in the terminal.");
   }
   const data = await answer.json().catch(() => ({}));
-  if (!answer.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  if (!answer.ok) {
+    const error = new Error(data.error || "Something went wrong. Please try again.");
+    error.unknown = data.unknown;   // films that aren't in the data any more
+    throw error;
+  }
   return data;
 }
 

@@ -19,11 +19,10 @@ SHOWN = 10     # ratings the recommender gets to see
 REPEATS = 3    # different random picks of those 10
 
 
-def pick(model, method, shown, person):
+def pick(model, method, shown, person, likes):
     """Five suggestions from one method."""
     if method == "popular":
-        likes = (model.grid >= 4).sum(axis=0) - (model.grid[person] >= 4)
-        scores = likes.astype("float64")
+        scores = (likes - (model.grid[person] >= 4)).astype("float64")
     else:
         weight = {"people": 1.0, "films": 0.0}.get(method, method)
         scores = model.score(shown, weight, leave_out=person)[0].astype("float64")
@@ -33,6 +32,7 @@ def pick(model, method, shown, person):
 
 def test(model, people, method):
     right, any_right, variety, seen = [], [], [], set()
+    likes = (model.grid >= 4).sum(axis=0)   # how many people liked each film
     for repeat in range(REPEATS):
         for person in people:
             rated = np.flatnonzero(model.grid[person])
@@ -41,7 +41,7 @@ def test(model, people, method):
             hidden_likes = {int(i) for i in rated[SHOWN:] if model.grid[person, i] >= 4}
             if not hidden_likes:
                 continue
-            five = pick(model, method, shown, person)
+            five = pick(model, method, shown, person, likes)
             hits = sum(int(i) in hidden_likes for i in five)
             right.append(hits / HOW_MANY)
             any_right.append(hits > 0)
